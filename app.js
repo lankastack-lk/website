@@ -1,6 +1,38 @@
-const menu=document.querySelector('.menu-toggle');const nav=document.querySelector('#main-nav');
-function closeMenu(){nav?.classList.remove('open');menu?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open');}
-menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);});
-nav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});window.matchMedia('(min-width:681px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
-const categoryLinks=document.querySelectorAll('.service-nav a');if(categoryLinks.length&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)categoryLinks.forEach(link=>link.classList.toggle('active',link.hash==='#'+entry.target.id));});},{rootMargin:'-15% 0px -55% 0px'});document.querySelectorAll('.service-panel').forEach(panel=>observer.observe(panel));}
-const form=document.querySelector('#enquiry-form');if(form){const service=document.querySelector('#service');const param=new URLSearchParams(window.location.search).get('service');if([...service.options].some(o=>o.value===param))service.value=param;form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const label=service.selectedOptions[0].textContent;const description=document.querySelector('#description').value.trim();if(!description){document.querySelector('#description').setCustomValidity('Please describe your request.');document.querySelector('#description').reportValidity();return;}const timeline=document.querySelector('#timeline').value;const budget=document.querySelector('#budget').value.trim()||'Please advise';const body=`Hello Kivorun Technologies,\n\nService: ${label}\n\nMy request:\n${description}\n\nTiming: ${timeline}\nBudget: ${budget}\n\nPlease let me know the next step.\nThank you.`;document.querySelector('#draft-body').value=body;document.querySelector('#draft-mail').href=`mailto:kivorun.technologies@gmail.com?subject=${encodeURIComponent('Kivorun enquiry: '+label)}&body=${encodeURIComponent(body)}`;document.querySelector('#enquiry-result').hidden=false;document.querySelector('#draft-status').textContent='Review the draft, then open your email app to send it.';document.querySelector('#enquiry-result').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});});document.querySelector('#description').addEventListener('input',event=>event.target.setCustomValidity(''));document.querySelector('#copy-draft').addEventListener('click',async()=>{const draft=document.querySelector('#draft-body');try{await navigator.clipboard.writeText(draft.value);document.querySelector('#draft-status').textContent='Copied. Paste this enquiry into an email to kivorun.technologies@gmail.com.';}catch{draft.focus();draft.select();document.querySelector('#draft-status').textContent='Select and copy the draft, then paste it into your email app.';}});}
+const $ = id => document.getElementById(id);
+const menu = document.querySelector('.menu'), nav = $('nav');
+const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
+
+if ($('try')) {
+  const form = $('try'), names = { bakery: 'Your Bakery', salon: 'Your Salon', clothing: 'Your Clothing' };
+  const update = () => {
+    const t = form.elements.t.value, h = new URLSearchParams({ t }), n = $('shop').value.trim();
+    if (n) h.set('n', n);
+    $('shop').placeholder = names[t];
+    $('open').href = 'shop-demo/index.html#' + h;
+    $('frame').contentWindow.location.replace($('open').href);
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('submit', e => { e.preventDefault(); location.href = $('open').href; });
+}
+
+if ($('enquiry')) {
+  const service = $('service'), description = $('description'), wanted = new URLSearchParams(location.search).get('service');
+  if ([...service.options].some(o => o.value === wanted)) service.value = wanted;
+  const email = $('mail').getAttribute('href').replace('mailto:', '');
+  description.addEventListener('input', () => description.setCustomValidity(''));
+  $('enquiry').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!description.value.trim()) { description.setCustomValidity('Please describe your project.'); description.reportValidity(); return; }
+    const label = service.selectedOptions[0].textContent;
+    const body = `Hello LankaStack,\n\nI need: ${label}\n\n${description.value.trim()}\n\nTiming: ${$('timeline').value}\nBudget: ${$('budget').value.trim() || 'Please advise'}\n\nThank you.`;
+    $('draft').value = body;
+    $('mail').href = `mailto:${email}?subject=${encodeURIComponent('Project enquiry: ' + label)}&body=${encodeURIComponent(body)}`;
+    $('result').hidden = false; $('status').textContent = ''; $('result').scrollIntoView({ block: 'nearest' });
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('draft').value); $('status').textContent = `Copied. Paste it into an email to ${email}.`; }
+    catch { $('draft').select(); $('status').textContent = 'Select the text above and copy it.'; }
+  });
+}

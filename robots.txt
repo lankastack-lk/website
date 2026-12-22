@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://kivorun-technologies.pages.dev/sitemap.xml
+Sitemap: https://lankastack.pages.dev/sitemap.xml

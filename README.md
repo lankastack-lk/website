@@ -1,17 +1,12 @@
-# Kivorun Technologies website
+# LankaStack website
 
-[Visit the live website](https://kivorun-technologies.pages.dev/)
+Static company website: home, services, our software, company, contact and privacy pages, plus two browser demos.
 
-A responsive company website with home, services, company, contact and privacy pages. The contact page prepares an enquiry for the visitor to send through their own email app; it does not submit messages to a server.
+- `build.mjs` holds all page text, contact details and social links. Edit it, then run `node build.mjs`.
+- `styles.css` and `app.js` are edited directly.
+- `care-demo/` is a copy of `dist/` from the care-demo repository.
+- `shop-demo/` is the shop prototype. Personalise it with `shop-demo/index.html#t=bakery&n=Shop Name` (`bakery`, `salon` or `clothing`).
 
-## Preview
+Preview: `python3 -m http.server 8791`, then open http://localhost:8791.
 
-Run `python3 -m http.server 8766` in this directory and open `http://localhost:8766`.
-
-## Publish
-
-The public site is hosted with Cloudflare Pages direct upload. Upload the contents of this directory, excluding Git files and this README, to the `kivorun-technologies` Pages project.
-
-## Contact
-
-kivorun.technologies@gmail.com
+Publish the folder to Cloudflare Pages, leaving out Git files, `build.mjs` and this README.
