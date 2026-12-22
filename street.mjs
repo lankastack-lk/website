@@ -1,0 +1,19 @@
+// Draws the home page street: one shopfront per system. Windows light up when a shop is chosen.
+import { trades } from './systems-demo/data.mjs';
+const looks = {
+  restaurant: { wall: '#B3261E', stripe: '#FFD9A8', top: 52, inside: '<g class="steam" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"><path d="M62 206q-8-10 0-20t0-20"/><path d="M84 206q-8-10 0-20t0-20"/><path d="M106 206q-8-10 0-20t0-20"/></g><path d="M42 214h84q-4 34-30 34H72q-26 0-30-34Z" fill="#2B2F45"/><path d="M34 214h100" stroke="#2B2F45" stroke-width="7" stroke-linecap="round"/><path d="M52 250h64v12H52z" fill="#7A3B12"/>' },
+  grocery: { wall: '#1E6B34', stripe: '#F6F1C9', top: 84, inside: '<path d="M34 212h100M34 262h100" stroke="#5B3A17" stroke-width="5"/><path d="M40 210v-26q0-8 12-8t12 8v26ZM72 210v-32q0-8 12-8t12 8v32Z" fill="#D9A441"/><path d="M104 210v-24h22v24Z" fill="#C2402F"/><g fill="#F08A24"><circle cx="48" cy="250" r="9"/><circle cx="66" cy="250" r="9"/><circle cx="57" cy="236" r="9"/></g><g fill="#5FA83B"><circle cx="96" cy="250" r="9"/><circle cx="114" cy="250" r="9"/><circle cx="105" cy="236" r="9"/></g>' },
+  pharmacy: { wall: '#006B70', stripe: '#FFFFFF', top: 40, inside: '<path d="M34 216h100M34 262h100" stroke="#245" stroke-width="5"/><path d="M42 214v-28h16v28ZM64 214v-20h14v20ZM86 214v-32h16v32ZM108 214v-24h18v24Z" fill="#2E8C7A"/><path d="M42 186h16v-7H42ZM86 182h16v-7H86Z" fill="#B3261E"/><path d="M76 226h16v10h10v14H92v10H76v-10H66v-14h10Z" fill="#0E9A5B"/>' },
+  communication: { wall: '#8A1C74', stripe: '#FFD6F3', top: 70, inside: '<path d="M40 222h88v40H40z" fill="#3E4260"/><path d="M48 206h72v16H48z" fill="#6A7098"/><path class="scan" d="M52 210h14v8H52z" fill="#8CFFDA"/><path d="M58 236h52v18H58z" fill="#fff"/><path d="M64 242h38M64 248h26" stroke="#8890B5" stroke-width="3"/><path d="M52 164h22v34H52zM94 164h22v34H94z" fill="#2B2F45"/><path d="M55 168h16v22H55zM97 168h16v22H97z" fill="#7FB4FF"/>' },
+  hardware: { wall: '#A34700', stripe: '#FFE3BF', top: 58, inside: '<path d="M50 262 64 168M88 262 78 168M54 238h30M57 218h25M60 198h20" stroke="#5B3A17" stroke-width="5" fill="none"/><path d="M98 226h34l-5 36h-24Z" fill="#1B3FD6"/><path d="M98 226q17-24 34 0" stroke="#2B2F45" stroke-width="3" fill="none"/><path d="M108 168h8v36h-8z" fill="#7A3B12"/><path d="M98 162h28v12H98z" fill="#4C5270"/>' },
+};
+export const keys = Object.keys(looks);
+export function shopfront(key, i, lang) {
+  const { wall, stripe, top, inside } = looks[key], n = [0, 1, 2, 3, 4, 5, 6];
+  const awning = n.map(k => `<path d="M${10 + k * 31.43} 118h31.43v26q-15.7 14-31.43 0Z" fill="${k % 2 ? stripe : wall}"/>`).join('');
+  const upstairs = top < 60 ? `<g class="glass"><rect x="40" y="${top + 14}" width="34" height="26"/><rect x="103" y="${top + 14}" width="34" height="26"/><rect x="166" y="${top + 14}" width="34" height="26"/></g>` : '';
+  return `<button type="button" class="shop" data-shop="${key}" aria-pressed="${i === 0}"><span class="sign" style="--s:${wall}">${trades[key].name[lang]}</span>
+<svg viewBox="0 0 240 300" aria-hidden="true"><rect x="16" y="${top}" width="208" height="${300 - top}" fill="${wall}"/><rect x="8" y="${top - 8}" width="224" height="12" rx="2" fill="${stripe}"/>${upstairs}<rect x="16" y="118" width="208" height="182" fill="#000" opacity=".16"/>
+<rect class="glass" x="28" y="150" width="112" height="116"/><g>${inside}</g><rect class="shade" x="28" y="150" width="112" height="116"/><rect x="28" y="150" width="112" height="116" fill="none" stroke="${stripe}" stroke-width="5"/>
+<rect class="glass" x="154" y="150" width="56" height="150"/><rect class="shade" x="154" y="150" width="56" height="150"/><rect x="154" y="150" width="56" height="150" fill="none" stroke="${stripe}" stroke-width="5"/><circle cx="163" cy="222" r="4" fill="${stripe}"/>${awning}</svg></button>`;
+}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Shop system demo by LankaStack</title><link rel="icon" href="../assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&family=Catamaran:wght@700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body><header><div><h1 id="name"></h1><p id="line"></p></div><p id="today"></p></header>
+<main><section id="counter"><h2 data-w="counter"></h2><div id="items"></div>
+<label id="checkRow" hidden><input type="checkbox" id="check"><span data-w="checked"></span></label>
+<p id="error" role="alert"></p><div class="pay"><button id="cash" type="button"></button><button id="credit" type="button" hidden></button></div></section>
+<section id="auto"><h2 data-w="auto"></h2><ol id="feed" aria-live="polite"></ol></section>
+<section id="back"><div id="queueBox"><h2 id="queueName"></h2><ul id="queue"></ul></div><h2 data-w="stock"></h2><ul id="stock"></ul>
+<button id="close" type="button" data-w="close"></button></section></main>
+<p class="note"><span data-w="note"></span> <button id="reset" type="button" data-w="reset"></button></p>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT" data-w="summary"></h2><pre id="msg"></pre><p data-w="summaryNote"></p><button id="ok" type="button" data-w="back"></button></dialog>
+<script type="module" src="app.mjs"></script></body></html>

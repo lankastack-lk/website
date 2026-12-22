@@ -34,3 +34,4 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(400px,calc(100% - 28px
 dialog::backdrop{background:rgb(0 0 0/.55)}dialog h2{font-size:25px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.55 "Noto Sans Sinhala",sans-serif;background:#DDF6CF;padding:14px;border-radius:12px 12px 2px 12px;margin:14px 0}
 dialog button{width:100%;background:#16241C;color:#fff;border-color:#16241C}
+:lang(ta) body{font-family:"Noto Sans Tamil",system-ui,sans-serif;word-spacing:0}:lang(ta) :is(h1,h2,h3){font-family:"Gemunu Libre","Catamaran",sans-serif}:is(:lang(si),:lang(ta)) :is(h1,h2,h3){line-height:1.25}:is(:lang(si),:lang(ta)) h3{font-size:18px}

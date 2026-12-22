@@ -1,0 +1,21 @@
+// Shop demo text in each language
+const words = {
+  en: { rs: 'Rs.', note: 'Prototype by LankaStack. Items and prices are examples.', pick: 'Pick a time', dt: 'The shop receives this', real: 'On the real site, this opens WhatsApp with the message ready to send.', close: 'Back to the shop',
+    size: 'Size', less: 'Remove one', more: 'Add one', add: 'Add', book: 'Book on WhatsApp', chooseBoth: 'Choose a service and a time', order: 'Order on WhatsApp', empty: 'Add something to order',
+    hi: n => `Hi ${n},`, wantBook: 'I would like to book:', wantOrder: 'I would like to order:', today: 'Today at', total: 'Total',
+    bakery: { name: 'Your Bakery', line: 'Fresh from the oven every morning. Order ahead and skip the queue.', heading: 'Baked today', items: ['Fish bun', 'Kimbula banis', 'Butter cake slice', 'Sandwich bread'] },
+    salon: { name: 'Your Salon', line: 'Choose a service, pick a time and come straight to the chair.', heading: 'Choose a service', items: ['Haircut', 'Hair colour', 'Facial', 'Threading'], lengths: ['30 minutes', '2 hours', '1 hour', '15 minutes'], slots: ['9.30 am', '11.00 am', '1.30 pm', '3.00 pm', '4.30 pm', '6.00 pm'] },
+    clothing: { name: 'Your Clothing', line: 'New arrivals, your size, delivered or collected from the shop.', heading: 'New this week', items: ['Cotton T-shirt', 'Evening frock', 'Linen shirt', 'Handloom sarong'] } },
+  si: { rs: 'රු.', note: 'LankaStack ආදර්ශයක්. බඩු සහ මිල උදාහරණ පමණි.', pick: 'වේලාවක් තෝරන්න', dt: 'කඩයට ලැබෙන පණිවිඩය', real: 'සැබෑ අඩවියේදී, යවන්න සූදානම් පණිවිඩය සමඟ WhatsApp විවෘත වේ.', close: 'ආපසු කඩයට',
+    size: 'සයිස් එක', less: 'එකක් අඩු කරන්න', more: 'තව එකක්', add: 'එකතු කරන්න', book: 'WhatsApp හරහා වෙන් කරන්න', chooseBoth: 'සේවාවක් සහ වේලාවක් තෝරන්න', order: 'WhatsApp ඇණවුම', empty: 'ඇණවුමට යමක් එකතු කරන්න',
+    hi: n => `ආයුබෝවන් ${n},`, wantBook: 'මට වෙන් කර ගන්න අවශ්‍යයි:', wantOrder: 'මට ඇණවුම් කරන්න අවශ්‍යයි:', today: 'අද', total: 'එකතුව',
+    bakery: { name: 'ඔබේ බේකරිය', line: 'හැම උදේම අලුතින් පුළුස්සපු කෑම. කලින් ඇණවුම් කර පෝලිම් මගහරින්න.', heading: 'අද පුළුස්සපු දේ', items: ['මාළු බනිස්', 'කිඹුලා බනිස්', 'බටර් කේක් කෑල්ලක්', 'සැන්ඩ්විච් පාන්'] },
+    salon: { name: 'ඔබේ සැලෝන් එක', line: 'සේවාව සහ වේලාව තෝරන්න. බලා නොසිට කෙළින්ම එන්න.', heading: 'සේවාවක් තෝරන්න', items: ['කොණ්ඩය කැපීම', 'කොණ්ඩය පාට කිරීම', 'ෆේෂල්', 'ත්‍රෙඩින්'], lengths: ['මිනිත්තු 30', 'පැය 2', 'පැය 1', 'මිනිත්තු 15'], slots: ['පෙ.ව. 9.30', 'පෙ.ව. 11.00', 'ප.ව. 1.30', 'ප.ව. 3.00', 'ප.ව. 4.30', 'ප.ව. 6.00'] },
+    clothing: { name: 'ඔබේ ඇඳුම් කඩය', line: 'අලුත් ඇඳුම්, ඔබේ සයිස් එකෙන්. ගෙදරටම ගෙන්වා ගන්න, නැත්නම් කඩෙන් ගන්න.', heading: 'මේ සතියේ අලුත්', items: ['කපු ටී ෂර්ට්', 'සැන්දෑ ගවුම', 'ලිනන් කමිසය', 'අත් යන්ත්‍ර සරම'] } },
+  ta: { rs: 'ரூ.', note: 'LankaStack முன்மாதிரி. பொருட்களும் விலைகளும் உதாரணங்கள்.', pick: 'நேரத்தைத் தேர்வு செய்யவும்', dt: 'கடைக்கு வரும் செய்தி', real: 'உண்மையான தளத்தில், அனுப்பத் தயாரான செய்தியுடன் WhatsApp திறக்கும்.', close: 'கடைக்குத் திரும்பவும்',
+    size: 'அளவு', less: 'ஒன்றை நீக்கவும்', more: 'இன்னொன்றைச் சேர்க்கவும்', add: 'சேர்க்கவும்', book: 'WhatsApp மூலம் முன்பதிவு', chooseBoth: 'சேவையையும் நேரத்தையும் தேர்வு செய்யவும்', order: 'WhatsApp ஆர்டர்', empty: 'ஆர்டருக்கு எதையாவது சேர்க்கவும்',
+    hi: n => `வணக்கம் ${n},`, wantBook: 'முன்பதிவு செய்ய விரும்புகிறேன்:', wantOrder: 'ஆர்டர் செய்ய விரும்புகிறேன்:', today: 'இன்று', total: 'மொத்தம்',
+    bakery: { name: 'உங்கள் பேக்கரி', line: 'தினமும் காலையில் புதிதாகச் சுட்டவை. முன்பே ஆர்டர் செய்து வரிசையைத் தவிருங்கள்.', heading: 'இன்று சுட்டவை', items: ['மீன் பனிஸ்', 'கிம்புலா பனிஸ்', 'பட்டர் கேக் துண்டு', 'சாண்ட்விச் பாண்'] },
+    salon: { name: 'உங்கள் சலூன்', line: 'சேவையையும் நேரத்தையும் தேர்வு செய்து, காத்திருக்காமல் வாருங்கள்.', heading: 'சேவையைத் தேர்வு செய்யவும்', items: ['முடி வெட்டுதல்', 'முடிக்கு நிறம்', 'ஃபேஷியல்', 'த்ரெடிங்'], lengths: ['30 நிமிடங்கள்', '2 மணித்தியாலம்', '1 மணித்தியாலம்', '15 நிமிடங்கள்'], slots: ['மு.ப. 9.30', 'மு.ப. 11.00', 'பி.ப. 1.30', 'பி.ப. 3.00', 'பி.ப. 4.30', 'பி.ப. 6.00'] },
+    clothing: { name: 'உங்கள் ஆடையகம்', line: 'புதிய ஆடைகள், உங்கள் அளவில். வீட்டிற்கே வரவழைக்கலாம் அல்லது கடையில் பெறலாம்.', heading: 'இந்த வாரம் புதியவை', items: ['பருத்தி டி-ஷர்ட்', 'மாலை நேர கவுன்', 'லினன் சட்டை', 'கைத்தறி சாரம்'] } },
+};

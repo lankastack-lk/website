@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Shop prototype by LankaStack</title>
-<link rel="icon" href="../brand/mark.svg">
+<link rel="icon" href="../assets/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&family=Catamaran:wght@700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="demo.css"></head>
 <body>
-<p class="note">Prototype by LankaStack. Items and prices are examples.</p>
+<p class="note" id="note"></p>
 <header><h1 id="name"></h1><p id="line"></p></header>
 <main><h2 id="heading"></h2><div id="items"></div>
-<section id="when" hidden><h2>Pick a time</h2><div id="slots" role="group" aria-label="Pick a time"></div></section></main>
+<section id="when" hidden><h2 id="pick"></h2><div id="slots" role="group" aria-labelledby="pick"></div></section></main>
 <div class="bar"><button id="order" type="button"></button></div>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">The shop receives this</h2><pre id="msg"></pre>
-<p>On the real site, this opens WhatsApp with the message ready to send.</p><button id="close" type="button">Back to the shop</button></dialog>
-<script src="demo.js"></script></body></html>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><pre id="msg"></pre>
+<p id="real"></p><button id="close" type="button"></button></dialog>
+<script src="words.js"></script><script src="demo.js"></script></body></html>

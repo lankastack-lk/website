@@ -1,114 +1,110 @@
-// Generates the static pages. Run: node build.mjs
-import { writeFileSync } from 'node:fs';
+// Generates the static pages in English, Sinhala and Tamil. Run: node build.mjs
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { en, si, ta } from './text.mjs';
+import { keys, shopfront } from './street.mjs';
+import { trades } from './systems-demo/data.mjs';
 const site = {
   url: 'https://lankastack.pages.dev', email: 'kivorun.technologies@gmail.com', whatsapp: '',
-  github: 'https://github.com/kivorun-technologies',
+  github: 'https://github.com/lankastack-lk',
   linkedin: 'https://www.linkedin.com/company/kivorun-technologies/',
   instagram: 'https://www.instagram.com/kivorun.technologies/',
 };
-const nav = [['services.html', 'Services'], ['work.html', 'Our software'], ['about.html', 'Company']];
+const langs = [['en', 'English', en, ''], ['si', 'සිංහල', si, 'si/'], ['ta', 'தமிழ்', ta, 'ta/']];
+const fonts = 'https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700';
 const socials = [['LinkedIn', site.linkedin], ['Instagram', site.instagram], ['GitHub', site.github]]
   .map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('');
 const wa = site.whatsapp ? `<a href="https://wa.me/${site.whatsapp}">WhatsApp</a>` : '';
-const pages = [];
-function page(file, title, description, main, { cta = true, index = true } = {}) {
-  const path = file === 'index.html' ? '/' : '/' + file;
-  if (index) pages.push(path);
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'LankaStack', url: site.url + '/', email: site.email, logo: site.url + '/assets/logo.png', sameAs: [site.linkedin, site.instagram, site.github] };
-  writeFileSync(new URL(file, import.meta.url), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${index ? '' : '<base href="/"><meta name="robots" content="noindex">'}
-<title>${title}</title><meta name="description" content="${description}"><meta name="theme-color" content="#1B3FD6">
-${index ? `<link rel="canonical" href="${site.url}${path}"><meta property="og:url" content="${site.url}${path}">` : ''}<meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:image" content="${site.url}/assets/social-cover.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/mark.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap"><link rel="stylesheet" href="styles.css">
-<script type="application/ld+json">${JSON.stringify(org)}</script><script src="app.js" defer></script></head>
-<body><a class="skip" href="${index ? '' : '404.html'}#main">Skip to content</a>
-<header><div class="wrap bar"><a class="logo" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">LankaStack</a>
-<button class="menu" aria-controls="nav" aria-expanded="false">Menu</button>
-<nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn sun" href="contact.html"${file === 'contact.html' ? ' aria-current="page"' : ''}>Start a project</a></nav></div></header>
+const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
+const org = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'LankaStack', url: site.url + '/', email: site.email, logo: site.url + '/assets/logo.png', sameAs: [site.linkedin, site.instagram, site.github] });
+const address = (dir, file) => `${site.url}/${dir}${file === 'index.html' ? '' : file}`;
+const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const rows = items => `<dl class="rows">${items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const urls = [];
+const colours = { restaurant: '#B3261E', grocery: '#1E6B34', pharmacy: '#006B70', communication: '#8A1C74', hardware: '#A34700' };
+
+for (const [lang, , t, dir] of langs) {
+  if (dir) mkdirSync(new URL(dir, import.meta.url), { recursive: true });
+  const up = dir ? '../' : '', nav = [['services.html', t.nav[0]], ['work.html', t.nav[1]], ['about.html', t.nav[2]]];
+  const shot = (src, alt, eager) => `<figure class="window"><img src="${up}assets/${src}.webp" width="2160" height="1350" alt="${alt}"${eager ? '' : ' loading="lazy"'}></figure>`;
+  const demo = type => `${up}shop-demo/index.html#t=${type}${lang === 'en' ? '' : '&l=' + lang}`;
+  const li = langs.findIndex(l => l[0] === lang), system = key => `${up}systems-demo/index.html#t=${key}${lang === 'en' ? '' : '&l=' + lang}`;
+  const care = `${up}care-demo/index.html`;
+  const intro = (h1, text = '') => `<section class="intro"><div class="wrap"><h1>${h1}</h1>${text && `<p class="lead">${text}</p>`}</div></section>`;
+
+  function page(file, p, main, { cta = true, missing = false } = {}) {
+    if (!missing) urls.push(address(dir, file));
+    const logo = `<a class="logo" href="index.html"><img src="${up}assets/mark.svg" width="38" height="38" alt="">LankaStack</a>`;
+    const alternates = missing ? '' : `<link rel="canonical" href="${address(dir, file)}"><meta property="og:url" content="${address(dir, file)}">${langs.map(([l, , , d]) => `<link rel="alternate" hreflang="${l}" href="${address(d, file)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${address('', file)}">`;
+    writeFileSync(new URL(dir + file, import.meta.url), `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${missing ? '<base href="/"><meta name="robots" content="noindex">' : ''}
+<title>${p.title}</title><meta name="description" content="${p.desc}"><meta name="theme-color" content="#1B3FD6">
+${alternates}<meta property="og:title" content="${p.title}"><meta property="og:description" content="${p.desc}"><meta property="og:type" content="website"><meta property="og:image" content="${site.url}/assets/social-cover.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${up}assets/mark.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${fonts}&family=Catamaran:wght@700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap"><link rel="stylesheet" href="${up}styles.css">
+<script type="application/ld+json">${org}</script><script src="${up}app.js" defer></script></head>
+<body><a class="skip" href="${missing ? '404.html' : ''}#main">${t.skip}</a>
+<header><nav class="langs wrap" aria-label="${t.language}">${langs.map(([l, n, , d]) => `<a lang="${l}" hreflang="${l}" href="${up}${d}${missing ? 'index.html' : file}"${l === lang && !missing ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</nav>
+<div class="wrap bar">${logo}<button class="menu" aria-controls="nav" aria-expanded="false">${t.menu}</button>
+<nav id="nav" aria-label="LankaStack">${nav.map(([h, n]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${n}</a>`).join('')}<a class="btn sun" href="contact.html"${file === 'contact.html' ? ' aria-current="page"' : ''}>${t.start}</a></nav></div></header>
 <main id="main">${main}</main>
-${cta ? `<section class="cta"><div class="wrap"><h2>Tell us what slows your work down.</h2><div><p>A few sentences are enough. We reply with questions, then a written scope and price.</p><a class="btn ink" href="contact.html">Start a project</a></div></div></section>` : ''}
-<footer><div class="wrap foot"><div><a class="logo" href="index.html"><img src="assets/mark.svg" width="38" height="38" alt="">LankaStack</a><p>Software company<br>Kandana, Sri Lanka</p></div>
-<div><h2>Explore</h2>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="privacy.html">Website privacy</a></div>
-<div><h2>Contact</h2><a href="mailto:${site.email}">${site.email}</a>${wa}${socials}</div></div>
+${cta ? `<section class="cta"><div class="wrap"><h2>${t.ctaTitle}</h2><div><p>${t.ctaText}</p><a class="btn ink" href="contact.html">${t.start}</a></div></div></section>` : ''}
+<footer><div class="wrap foot"><div>${logo}<p>${t.company}<br>${t.place}</p></div>
+<div><h2>${t.explore}</h2>${nav.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}<a href="privacy.html">${t.privacy}</a></div>
+<div><h2>${t.contact}</h2>${mail}${wa}${socials}</div></div>
 <div class="wrap small">© 2026 LankaStack</div></footer></body></html>
 `);
+  }
+
+  const h = t.home;
+  page('index.html', h, `
+<section class="hero"><div class="wrap hero-text"><h1>${h.h1}</h1><div><p>${h.intro}</p>
+<p class="actions"><a class="btn sun" href="contact.html">${t.start}</a><a class="btn line" href="work.html">${h.see}</a></p></div></div>
+<div class="street" role="group" aria-label="${h.street}">${keys.map((k, i) => shopfront(k, i, li)).join('')}</div></section>
+<section class="inside"><div class="wrap"><iframe id="system" src="${system('restaurant')}" title="${h.inside}" data-demo="${up}systems-demo/index.html" data-lang="${lang}"></iframe>
+<p class="plan">${h.plan} <a href="contact.html?service=systems">${h.ask}</a></p></div></section>
+<section class="wrap"><h2>${h.build}</h2>${rows(h.rows)}<p class="after"><a href="services.html">${h.more}</a></p></section>
+<section class="tint"><div class="wrap"><h2>${h.look}</h2><p class="lead">${h.lookText}</p>
+<div class="pair"><article>${shot('retail-sale', t.saleAlt)}<h3>LankaStack Retail</h3><p>${h.retail}</p><a href="work.html#retail">${h.aboutRetail}</a></article>
+<article>${shot('care', t.careAlt)}<h3>LankaStack Care</h3><p>${h.care}</p><a href="${care}">${t.tryCare}</a></article></div></div></section>
+<section class="blue" id="try-shop"><div class="wrap split"><div><h2>${h.tool}</h2><p class="lead">${h.toolText}</p>
+<form id="try" data-demo="${up}shop-demo/index.html" data-lang="${lang}"><label for="shop">${h.shop}</label><input id="shop" maxlength="40" autocomplete="off" placeholder="${h.shop}">
+<fieldset><legend>${h.sells}</legend>${['bakery', 'salon', 'clothing'].map((v, i) => `<label><input type="radio" name="t" value="${v}"${i ? '' : ' checked'}><span>${h.kinds[i]}</span></label>`).join('')}</fieldset>
+<a class="btn sun" id="open" href="${demo('bakery')}">${h.full}</a></form></div>
+<div class="phone"><iframe id="frame" src="${demo('bakery')}" title="${h.frame}"></iframe></div></div></section>
+<section class="wrap"><h2>${h.how}</h2><ol class="steps">${h.steps.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></section>`);
+
+  const s = t.services;
+  page('services.html', s, `${intro(s.h1, s.intro)}<section class="wrap services">
+${s.list.map(([id, name, text, items, link]) => `<article id="${id}"><h2>${name}</h2><div><p class="lead">${text}</p>${list(items)}<a href="contact.html?service=${id}">${link}</a></div></article>`).join('\n')}
+</section><section class="wrap note"><p>${s.it} <a href="contact.html?service=it">${s.askIt}</a></p></section>`);
+
+  const w = t.work;
+  page('work.html', w, `${intro(w.h1, w.intro)}
+<section class="wrap" id="systems"><h2>${w.systems}</h2><p class="lead">${w.systemsText}</p><ul class="trades">${keys.map(k => `<li style="--s:${colours[k]}"><a href="${system(k)}"><h3>${trades[k].name[li]}</h3><p>${trades[k].line[li]}</p><span>${w.open}</span></a></li>`).join('')}</ul></section>
+<section class="tint" id="retail"><div class="wrap product"><h2>LankaStack Retail</h2><div><p class="lead">${w.retail}</p>${list(w.retailList)}<p><a href="contact.html?service=systems">${w.walk}</a></p></div>${shot('retail', t.retailAlt)}</div></section>
+<section class="wrap product" id="care"><h2>LankaStack Care</h2><div><p class="lead">${w.care}</p>${list(w.careList)}<p><a class="btn ink" href="${care}">${t.tryCare}</a></p></div>${shot('care', t.careAlt)}</section>
+<section class="tint" id="shops"><div class="wrap"><h2>${w.shops}</h2><p class="lead">${w.shopsText}</p>
+<ul class="demos">${['bakery', 'salon', 'clothing'].map((v, i) => `<li><a href="${demo(v)}"><h3>${w.demos[i][0]}</h3><p>${w.demos[i][1]}</p></a></li>`).join('')}</ul></div></section>`);
+
+  const a = t.about;
+  page('about.html', a, `${intro(a.h1)}<section class="wrap split top"><h2>${a.why}</h2><div>${a.text.map(x => `<p class="lead">${x}</p>`).join('')}</div></section>
+<section class="tint"><div class="wrap"><h2>${a.expect}</h2>${rows(a.rows)}</div></section>`);
+
+  const f = t.form, values = ['systems', 'websites', 'improve', 'language', 'it', 'unsure'];
+  page('contact.html', f, `${intro(t.start, f.intro)}<section class="wrap split top"><div><h2>${f.direct}</h2><p class="links">${mail}${wa}${socials}</p></div>
+<div><form id="enquiry"><label for="service">${f.need}</label><select id="service" required><option value="">${f.choose}</option>${values.map((v, i) => `<option value="${v}">${f.options[i]}</option>`).join('')}</select>
+<label for="description">${f.project}</label><textarea id="description" rows="6" maxlength="4000" required placeholder="${f.example}"></textarea>
+<label for="timeline">${f.when}</label><select id="timeline">${f.times.map(x => `<option>${x}</option>`).join('')}</select>
+<label for="budget">${f.budget}</label><input id="budget" maxlength="80">
+<p class="hint">${f.hint}</p><button class="btn blue-btn">${f.write}</button></form>
+<section id="result" hidden aria-label="${f.check}"><h3>${f.check}</h3><textarea id="draft" rows="10" aria-label="${f.textLabel}" readonly></textarea><p class="actions"><a id="mail" class="btn blue-btn" href="mailto:${site.email}">${f.open}</a><button id="copy" class="btn outline" type="button">${f.copy}</button></p><p id="status" role="status"></p></section>
+<script type="application/json" id="words">${JSON.stringify(f.js)}</script><noscript><p>${f.nojs} ${mail}</p></noscript></div></section>`, { cta: false });
+
+  const p = t.privacyPage;
+  page('privacy.html', p, `${intro(t.privacy)}<section class="wrap prose">${p.parts.map(([x, y], i) => `<h2>${x}</h2><p>${y}${i === p.parts.length - 1 ? ' ' + mail : ''}</p>`).join('')}</section>`, { cta: false });
+
+  if (lang === 'en') page('404.html', { title: 'Page not found | LankaStack', desc: 'This page does not exist.' }, `<section class="intro tall"><div class="wrap"><h1>This page doesn't exist.</h1><p class="lead">The link may be old. <a href="index.html">Go to the home page</a> or <a href="contact.html">contact us</a>.</p></div></section>`, { cta: false, missing: true });
 }
-const shot = (src, alt, eager) => `<figure class="window"><img src="assets/${src}.webp" width="2160" height="1350" alt="${alt}"${eager ? '' : ' loading="lazy"'}></figure>`;
-const retailAlt = 'LankaStack Retail dashboard showing daily revenue, sales, stock alerts and a seven-day chart, with example data';
-const careAlt = 'LankaStack Care board showing repair jobs moving from intake to pickup, with example data';
 
-page('index.html', 'LankaStack | Software company in Sri Lanka', 'LankaStack designs and builds business software, websites and online ordering for companies in Sri Lanka.', `
-<section class="hero"><div class="wrap"><div class="hero-text"><h1>Software shaped around how you work.</h1>
-<div><p>LankaStack designs and builds business systems, websites and online ordering for companies in Sri Lanka.</p>
-<p class="actions"><a class="btn sun" href="contact.html">Start a project</a><a class="btn line" href="work.html">See our software</a></p></div></div>
-${shot('retail', retailAlt, true)}</div></section>
-<section class="wrap"><h2>What we build</h2><dl class="rows">
-<div><dt>Business systems</dt><dd>Stock, sales, invoices, bookings, job tracking and reports in one place, with access for the people who need it.</dd></div>
-<div><dt>Websites and online ordering</dt><dd>Fast sites made for phones first. Orders and bookings can reach you as one clear WhatsApp message.</dd></div>
-<div><dt>Improvements to existing software</dt><dd>Fixes, new features and reports for PHP, Laravel, CodeIgniter and Joomla systems you already depend on.</dd></div>
-<div><dt>Sinhala, Tamil and Singlish features</dt><dd>Search, forms and text tools that accept the way your customers really type.</dd></div></dl>
-<p class="after"><a href="services.html">Services in detail</a></p></section>
-<section class="tint"><div class="wrap"><h2>Software you can look at today</h2><p class="lead">We built these to show how we work. They run on example data, and yours would be shaped around your own process.</p>
-<div class="pair"><article>${shot('retail-sale', 'LankaStack Retail checkout with a product list and cart, with example data')}<h3>LankaStack Retail</h3><p>Sell, print an invoice and watch stock update itself.</p><a href="work.html#retail">About Retail</a></article>
-<article>${shot('care', careAlt)}<h3>LankaStack Care</h3><p>Follow every repair from drop-off to pickup, with a page the customer can check.</p><a href="care-demo/index.html">Try Care in your browser</a></article></div></div></section>
-<section class="blue" id="try-shop"><div class="wrap split"><div><h2>Type a shop name. See its website.</h2><p class="lead">A quick prototype with example items and prices. Add something to the cart to see the order the shop would receive.</p>
-<form id="try"><label for="shop">Shop name</label><input id="shop" maxlength="40" autocomplete="off" placeholder="Your Bakery">
-<fieldset><legend>What it sells</legend><label><input type="radio" name="t" value="bakery" checked><span>Food</span></label><label><input type="radio" name="t" value="salon"><span>Appointments</span></label><label><input type="radio" name="t" value="clothing"><span>Clothes</span></label></fieldset>
-<a class="btn sun" id="open" href="shop-demo/index.html#t=bakery">Open it full screen</a></form></div>
-<div class="phone"><iframe id="frame" src="shop-demo/index.html#t=bakery" title="Live prototype of a shop website"></iframe></div></div></section>
-<section class="wrap"><h2>How a project runs</h2><ol class="steps">
-<li><h3>Understand</h3><p>We look at how the work happens now and where time or money is lost.</p></li>
-<li><h3>Prototype</h3><p>You try the main screens early, before the full build starts.</p></li>
-<li><h3>Agree</h3><p>Scope, price and dates go in writing. Work starts after you approve them.</p></li>
-<li><h3>Build and hand over</h3><p>We test the agreed work, put it live and show your team how to use it.</p></li></ol></section>`);
-
-const service = (id, h, p, list, link) => `<article id="${id}"><h2>${h}</h2><div><p class="lead">${p}</p><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><a href="contact.html?service=${id}">${link}</a></div></article>`;
-page('services.html', 'Services | LankaStack', 'Business systems, websites, online ordering, software improvements and language features from LankaStack.', `
-<section class="intro"><div class="wrap"><h1>Services</h1><p class="lead">Build something new, or make the software you already have do its job properly.</p></div></section>
-<section class="wrap services">
-${service('systems', 'Business systems', 'Replace the notebooks and spreadsheets that people keep having to check twice.', ['Stock, sales and invoices', 'Bookings and appointments', 'Repair and job tracking', 'Customer records', 'Dashboards, reports and CSV or Excel exports'], 'Discuss a business system')}
-${service('websites', 'Websites and online ordering', 'A clear site customers can use on a phone, and a simple way for them to order or book.', ['Company and shop websites', 'Product and service pages', 'Orders and bookings sent to WhatsApp', 'Hosting and domain setup'], 'Discuss a website')}
-${service('improve', 'Improvements to existing software', 'You may not need a new system. Often a fix, a missing report or a faster page is enough.', ['PHP, Laravel, CodeIgniter and Joomla', 'Bug fixes and broken forms', 'New features and reports', 'SQL queries, search and exports'], 'Discuss an existing system')}
-${service('language', 'Sinhala, Tamil and Singlish features', 'Customers mix scripts and spellings. We build search and text tools with that in mind, and test them on examples from your own business.', ['Search that accepts Singlish spelling', 'Sorting and tagging customer messages', 'Sinhala, Tamil and English interfaces'], 'Discuss a language feature')}
-</section><section class="wrap note"><p>We also help clients with the IT around their software, such as computer setup, configuration and choosing equipment. <a href="contact.html?service=it">Ask about IT help</a>.</p></section>`);
-
-page('work.html', 'Our software | LankaStack', 'See LankaStack Retail, LankaStack Care and shop website prototypes. Demonstration software with example data.', `
-<section class="intro"><div class="wrap"><h1>Our software</h1><p class="lead">These are demonstration products we designed and built ourselves. All names, sales and repairs in them are made up.</p></div></section>
-<section class="wrap product" id="retail"><h2>LankaStack Retail</h2><div class="product-text"><p class="lead">Shop management for a small store: products, stock, checkout and invoices.</p><ul><li>Checkout that lowers stock as you sell</li><li>Printable invoices in LKR</li><li>Low-stock alerts and a seven-day sales view</li><li>Built with Laravel</li></ul><p><a href="contact.html?service=systems">Ask us for a walkthrough</a></p></div>${shot('retail', retailAlt, true)}</section>
-<section class="tint" id="care"><div class="wrap product"><h2>LankaStack Care</h2><div class="product-text"><p class="lead">A service desk for repair shops, from drop-off to pickup.</p><ul><li>Board and list views of every job</li><li>Repair intake and technician updates</li><li>Quote approval on the customer's own page</li><li>Data stays in your browser during the demo</li></ul><p><a class="btn ink" href="care-demo/index.html">Try Care in your browser</a></p></div>${shot('care', careAlt)}</div></section>
-<section class="wrap" id="shops"><h2>Shop websites with WhatsApp ordering</h2><p class="lead">Three working prototypes. The customer chooses, and the shop gets one complete message.</p>
-<ul class="demos"><li><a href="shop-demo/index.html#t=bakery"><h3>Bakery</h3><p>Order items and see the total before sending.</p></a></li><li><a href="shop-demo/index.html#t=salon"><h3>Salon</h3><p>Pick a service and a time slot.</p></a></li><li><a href="shop-demo/index.html#t=clothing"><h3>Clothing</h3><p>Choose sizes, then order.</p></a></li></ul></section>`);
-
-page('about.html', 'Company | LankaStack', 'LankaStack is a software company in Kandana, Sri Lanka, building practical software for local businesses.', `
-<section class="intro"><div class="wrap"><h1>A software company from Kandana.</h1></div></section>
-<section class="wrap split top"><h2>Why we started</h2><div><p class="lead">Many local businesses still run on notebooks, phone calls and long chat threads. Large software packages rarely fit them, and custom work can feel risky to buy.</p><p class="lead">So we show the software first. You try a prototype, then decide with a written scope and price in front of you.</p></div></section>
-<section class="tint"><div class="wrap"><h2>What you can expect from us</h2><dl class="rows">
-<div><dt>Plain answers</dt><dd>We explain the options in everyday words, including when you don't need new software.</dd></div>
-<div><dt>Written agreements</dt><dd>Scope, price and dates are agreed before work begins. Changes are priced before we make them.</dd></div>
-<div><dt>Honest examples</dt><dd>We are a new company. The products on this site are our own demonstrations, and we label them that way.</dd></div>
-<div><dt>A proper handover</dt><dd>We test the agreed work, show your team how it runs and explain what to do if something breaks.</dd></div></dl></div></section>`);
-
-page('contact.html', 'Start a project | LankaStack', 'Tell LankaStack about the software, website or feature you need.', `
-<section class="intro"><div class="wrap"><h1>Start a project</h1><p class="lead">Describe what happens now and what you want to change.</p></div></section>
-<section class="wrap split top"><div><h2>Contact us directly</h2><p class="links"><a href="mailto:${site.email}">${site.email}</a>${wa}${socials}</p></div>
-<div><form id="enquiry"><label for="service">What do you need?</label><select id="service" required><option value="">Choose one</option><option value="systems">Business system</option><option value="websites">Website or online ordering</option><option value="improve">Improve existing software</option><option value="language">Sinhala, Tamil or Singlish feature</option><option value="it">IT help</option><option value="unsure">Not sure yet</option></select>
-<label for="description">Your project</label><textarea id="description" rows="6" maxlength="4000" required placeholder="We write every order in a notebook and lose some of them."></textarea>
-<label for="timeline">When do you need it? (optional)</label><select id="timeline"><option>Not specified</option><option>Flexible</option><option>Within a month</option><option>Within two weeks</option><option>I have a fixed date</option></select>
-<label for="budget">Budget (optional)</label><input id="budget" maxlength="80">
-<p class="hint">Please leave out passwords and private customer details. This form does not send anything. It writes an email for you to check and send.</p><button class="btn blue-btn">Write my email</button></form>
-<section id="result" hidden aria-label="Your email"><h3>Check your email</h3><textarea id="draft" rows="10" aria-label="Email text" readonly></textarea><p class="actions"><a id="mail" class="btn blue-btn" href="mailto:${site.email}">Open email app</a><button id="copy" class="btn outline" type="button">Copy text</button></p><p id="status" role="status"></p></section>
-<noscript><p>The form needs JavaScript. Please email <a href="mailto:${site.email}">${site.email}</a>.</p></noscript></div></section>`, { cta: false });
-
-page('privacy.html', 'Website privacy | LankaStack', 'How the LankaStack website handles information.', `
-<section class="intro"><div class="wrap"><h1>Website privacy</h1></div></section><section class="wrap prose">
-<h2>Browsing</h2><p>This website has no advertising trackers, analytics or newsletter sign-up. It is hosted on Cloudflare Pages and loads its fonts from Google Fonts. Both providers may process ordinary connection information, such as your IP address, to deliver the site.</p>
-<h2>The project form</h2><p>The form writes an email in your browser. It does not send your information to us or save it. Nothing leaves your device until you send the email yourself.</p>
-<h2>Demonstrations</h2><p>The Care demo saves its example jobs in your own browser. You can clear them with the reset button in the demo. Please don't enter real customer details.</p>
-<h2>Email</h2><p>Emails you send reach the LankaStack business Gmail inbox. The email providers involved process those messages.</p>
-<h2>Questions</h2><p>Write to <a href="mailto:${site.email}">${site.email}</a>.</p></section>`, { cta: false });
-
-page('404.html', 'Page not found | LankaStack', 'This page does not exist.', `<section class="intro tall"><div class="wrap"><h1>This page doesn't exist.</h1><p class="lead">The link may be old. <a href="index.html">Go to the home page</a> or <a href="contact.html">contact us</a>.</p></div></section>`, { cta: false, index: false });
-
-writeFileSync(new URL('sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${site.url}${p}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(new URL('sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${u}</loc></url>`).join('')}</urlset>\n`);
 writeFileSync(new URL('robots.txt', import.meta.url), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
