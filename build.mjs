@@ -16,7 +16,7 @@ const socials = [['LinkedIn', site.linkedin], ['Instagram', site.instagram], ['G
 const wa = site.whatsapp ? `<a href="https://wa.me/${site.whatsapp}">WhatsApp</a>` : '';
 const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
 const org = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'LankaStack', url: site.url + '/', email: site.email, logo: site.url + '/assets/logo.png', sameAs: [site.linkedin, site.instagram, site.github] });
-const address = (dir, file) => `${site.url}/${dir}${file === 'index.html' ? '' : file}`;
+const address = (dir, file) => `${site.url}/${dir}${file === 'index.html' ? '' : file.replace('.html', '')}`;
 const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const rows = items => `<dl class="rows">${items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const urls = [];
@@ -26,9 +26,9 @@ for (const [lang, , t, dir] of langs) {
   if (dir) mkdirSync(new URL(dir, import.meta.url), { recursive: true });
   const up = dir ? '../' : '', nav = [['services.html', t.nav[0]], ['work.html', t.nav[1]], ['about.html', t.nav[2]]];
   const shot = (src, alt, eager) => `<figure class="window"><img src="${up}assets/${src}.webp" width="2160" height="1350" alt="${alt}"${eager ? '' : ' loading="lazy"'}></figure>`;
-  const demo = type => `${up}shop-demo/index.html#t=${type}${lang === 'en' ? '' : '&l=' + lang}`;
-  const li = langs.findIndex(l => l[0] === lang), system = key => `${up}systems-demo/index.html#t=${key}${lang === 'en' ? '' : '&l=' + lang}`;
-  const care = `${up}care-demo/index.html`;
+  const demo = type => `${up}shop-demo/#t=${type}${lang === 'en' ? '' : '&l=' + lang}`;
+  const li = langs.findIndex(l => l[0] === lang), system = key => `${up}systems-demo/#t=${key}${lang === 'en' ? '' : '&l=' + lang}`;
+  const care = `${up}care-demo/`;
   const intro = (h1, text = '') => `<section class="intro"><div class="wrap"><h1>${h1}</h1>${text && `<p class="lead">${text}</p>`}</div></section>`;
 
   function page(file, p, main, { cta = true, missing = false } = {}) {
@@ -60,14 +60,14 @@ ${cta ? `<section class="cta"><div class="wrap"><h2>${t.ctaTitle}</h2><div><p>${
 <section class="hero"><div class="wrap hero-text"><h1>${h.h1}</h1><div><p>${h.intro}</p>
 <p class="actions"><a class="btn sun" href="contact.html">${t.start}</a><a class="btn line" href="work.html">${h.see}</a></p></div></div>
 <div class="street" role="group" aria-label="${h.street}">${keys.map((k, i) => shopfront(k, i, li)).join('')}</div></section>
-<section class="inside"><div class="wrap"><iframe id="system" src="${system('restaurant')}" title="${h.inside}" data-demo="${up}systems-demo/index.html" data-lang="${lang}"></iframe>
+<section class="inside"><div class="wrap"><iframe id="system" src="${system('restaurant')}" title="${h.inside}" data-demo="${up}systems-demo/" data-lang="${lang}"></iframe>
 <p class="plan">${h.plan} <a href="contact.html?service=systems">${h.ask}</a></p></div></section>
 <section class="wrap"><h2>${h.build}</h2>${rows(h.rows)}<p class="after"><a href="services.html">${h.more}</a></p></section>
 <section class="tint"><div class="wrap"><h2>${h.look}</h2><p class="lead">${h.lookText}</p>
 <div class="pair"><article>${shot('retail-sale', t.saleAlt)}<h3>LankaStack Retail</h3><p>${h.retail}</p><a href="work.html#retail">${h.aboutRetail}</a></article>
 <article>${shot('care', t.careAlt)}<h3>LankaStack Care</h3><p>${h.care}</p><a href="${care}">${t.tryCare}</a></article></div></div></section>
 <section class="blue" id="try-shop"><div class="wrap split"><div><h2>${h.tool}</h2><p class="lead">${h.toolText}</p>
-<form id="try" data-demo="${up}shop-demo/index.html" data-lang="${lang}"><label for="shop">${h.shop}</label><input id="shop" maxlength="40" autocomplete="off" placeholder="${h.shop}">
+<form id="try" data-demo="${up}shop-demo/" data-lang="${lang}"><label for="shop">${h.shop}</label><input id="shop" maxlength="40" autocomplete="off" placeholder="${h.shop}">
 <fieldset><legend>${h.sells}</legend>${['bakery', 'salon', 'clothing'].map((v, i) => `<label><input type="radio" name="t" value="${v}"${i ? '' : ' checked'}><span>${h.kinds[i]}</span></label>`).join('')}</fieldset>
 <a class="btn sun" id="open" href="${demo('bakery')}">${h.full}</a></form></div>
 <div class="phone"><iframe id="frame" src="${demo('bakery')}" title="${h.frame}"></iframe></div></div></section>
