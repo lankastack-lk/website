@@ -6,7 +6,7 @@ import { trades } from './systems-demo/data.mjs';
 const site = {
   url: 'https://lankastack.pages.dev', email: 'kivorun.technologies@gmail.com', whatsapp: '',
   github: 'https://github.com/lankastack-lk',
-  linkedin: 'https://www.linkedin.com/company/kivorun-technologies/',
+  linkedin: 'https://www.linkedin.com/company/lankastack/',
   instagram: 'https://www.instagram.com/kivorun.technologies/',
 };
 const langs = [['en', 'English', en, ''], ['si', 'සිංහල', si, 'si/'], ['ta', 'தமிழ்', ta, 'ta/']];
